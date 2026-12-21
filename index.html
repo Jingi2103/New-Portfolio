@@ -104,7 +104,55 @@ footer{padding:30px 0;border-top:1px solid var(--border);text-align:center;color
 #chat-body{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .message{max-width:85%;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
 .user{align-self:flex-end;background:var(--green);color:#07120b;border-bottom-right-radius:2px}
-.bot{align-self:flex-start;background:var(--surface2);color:var(--text);border-bottom-left-radius:2px;white-space:pre-wrap}
+.bot{
+ align-self:flex-start;
+ background:var(--surface2);
+ color:var(--text);
+ border-bottom-left-radius:2px;
+ white-space:normal;
+}
+
+.bot p{margin:0 0 10px;line-height:1.7}
+.bot p:last-child{margin-bottom:0}
+.bot strong{color:var(--green-light);font-weight:700}
+.bot h1,.bot h2,.bot h3{
+ font-family:'Space Grotesk',sans-serif;
+ margin:12px 0 8px;
+ line-height:1.4;
+}
+.bot h1{font-size:18px}
+.bot h2{font-size:16px}
+.bot h3{font-size:14px}
+.bot ul,.bot ol{
+ padding-left:20px;
+ margin:8px 0 12px;
+}
+.bot li{margin-bottom:6px;line-height:1.6}
+.bot code{
+ background:#080d18;
+ padding:2px 5px;
+ border-radius:4px;
+ color:var(--green-light);
+}
+.bot pre{
+ background:#080d18;
+ padding:12px;
+ border-radius:8px;
+ overflow-x:auto;
+ margin:10px 0;
+}
+.bot pre code{padding:0}
+.bot blockquote{
+ border-left:3px solid var(--green);
+ padding-left:10px;
+ margin:10px 0;
+ color:var(--muted);
+}
+.bot a{color:var(--green-light);text-decoration:underline}
+.bot hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+.bot table{border-collapse:collapse;width:100%;margin:10px 0;font-size:11px}
+.bot th,.bot td{border:1px solid var(--border);padding:7px;text-align:left}
+.bot th{color:var(--green-light)}
 .chat-input{display:flex;border-top:1px solid var(--border)}
 #user-input{flex:1;min-width:0;padding:16px;background:transparent;color:white;border:0;outline:none;font-family:inherit}
 .chat-input button{background:var(--green);border:0;padding:0 19px;cursor:pointer;color:#07120b}
@@ -228,7 +276,8 @@ section{padding:70px 0}.menu-btn{display:block}
 </div>
 
 <div id="cert-popup" onclick="closeCertificate()"><span id="close-popup">×</span><img id="popup-img" alt="Certificate preview"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 // TYPEWRITER
 const phrases=["Data Analyst","Power BI Developer","Data Engineer"];
@@ -286,9 +335,22 @@ function toggleChat(){
 
 function addMessage(sender,text){
  const div=document.createElement("div");
+
  div.className="message "+(sender==="You"?"user":"bot");
- // textContent safely renders AI output as text; CSS preserves \n line breaks.
- div.textContent=text;
+
+ if(sender==="You"){
+   // User messages remain plain text for safety.
+   div.textContent=text;
+ }else{
+   // Convert Markdown into HTML and sanitize it.
+   const markdownHTML=marked.parse(text,{
+     gfm:true,
+     breaks:true
+   });
+
+   div.innerHTML=DOMPurify.sanitize(markdownHTML);
+ }
+
  const chat=document.getElementById("chat-body");
  chat.appendChild(div);
  chat.scrollTop=chat.scrollHeight;
